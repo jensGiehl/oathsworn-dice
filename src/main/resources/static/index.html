@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#14211b">
+  <title>Oathsworn · Würfelbegleiter</title>
+  <link rel="icon" href="/mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/webjars/bootstrap/5.3.8/css/bootstrap.min.css">
+  <link rel="stylesheet" href="/table.css">
+  <script type="module" src="/table.js"></script>
+</head>
+<body>
+  <header class="masthead">
+    <div class="frame bar">
+      <a class="brand" href="/"><img src="/mark.svg" alt="" width="43" height="48"><span>Oathsworn<small>Würfelbegleiter</small></span></a>
+      <button class="rules-link" id="rules-open" type="button"><span aria-hidden="true">▤</span> Spielregeln</button>
+    </div>
+  </header>
+  <main class="frame" id="main">
+    <section class="hero"><div><h1>Die Spielhalle</h1><p>Eröffne einen Spieltisch oder schließe dich deiner Gruppe an.</p></div></section>
+    <div id="content"><p>Spieltisch wird geladen …</p></div>
+  </main>
+  <div id="notice" role="alert" hidden></div>
+  <dialog id="rules" aria-labelledby="rules-title">
+    <div class="dialog-head"><h2 id="rules-title">Spielregeln</h2><button class="close-x" aria-label="Schließen" autofocus>×</button></div>
+    <div class="rule-text">
+      <h3>Vor dem Wurf</h3><p>Die Spielleitung bestimmt Zielstärke, farbige Würfel und freie Aktionen. Der Spieler ergänzt weiße Würfel und kann jeden Würfel schrittweise aufwerten: Weiß → Gelb → Rot → Schwarz. Ein Token gibt drei Schritte. Freie Schritte werden zuerst genutzt.</p>
+      <h3>Nullen und Re-Rolls</h3><p>Zwei oder mehr Nullen im Grundwurf bedeuten einen Fehlschlag. Solange dieser besteht, darfst du einen beliebigen Würfel neu werfen. Jeder Versuch kostet einen freien Re-Roll oder einen Token.</p>
+      <h3>Kritische Treffer</h3><p>Bei weniger als zwei Nullen erhältst du für jeden KRIT einen Bonuswurf derselben Farbe. Weitere KRIT lösen weitere Würfe aus. Nullen in Bonuswürfen zählen nur als null Punkte.</p>
+      <h3>Ergebnis</h3><p>Alle Zahlen zählen zum Gesamtwert. Ist eine Zielstärke vorgegeben, musst du sie erreichen. Die Spielleitung beendet die Probe.</p>
+      <div id="rule-dice"></div>
+    </div>
+  </dialog>
+  <dialog id="setup" aria-labelledby="setup-title">
+    <div class="dialog-head"><h2 id="setup-title">Probe erstellen</h2><button class="close-x" aria-label="Schließen">×</button></div>
+    <form id="setup-form">
+      <label>Spieler<select class="form-select" name="playerId" required></select></label>
+      <label>Zielstärke <small>(optional)</small><input class="form-control" type="number" min="1" max="2147483647" name="target" placeholder="Ohne Zielstärke"></label>
+      <fieldset><legend>Freie Aktionen</legend><div class="form-grid">
+        <label>Re-Rolls<input type="number" class="form-control" name="freeRerolls" value="0" min="0" max="2147483647" required></label>
+        <label>Aufwertungen<input type="number" class="form-control" name="freeUpgrades" value="0" min="0" max="2147483647" required></label>
+      </div></fieldset>
+      <fieldset><legend>Startwürfel</legend><div class="form-grid three">
+        <label>Gelb<input type="number" class="form-control" name="yellow" value="0" min="0" max="100" required></label>
+        <label>Rot<input type="number" class="form-control" name="red" value="0" min="0" max="100" required></label>
+        <label>Schwarz<input type="number" class="form-control" name="black" value="0" min="0" max="100" required></label>
+      </div></fieldset>
+      <button class="btn primary" type="submit">Probe starten</button>
+    </form>
+  </dialog>
+  <noscript>Bitte aktiviere JavaScript, um den gemeinsamen Spieltisch zu nutzen.</noscript>
+</body>
+</html>
