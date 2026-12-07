@@ -10,14 +10,15 @@ jobs:
   image:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
       - name: Anwendung mit Tests bauen
         run: docker build -t oathsworn-dice .
       - name: Spieltisch im Container prüfen
         run: |
+          set -o pipefail
           docker run -d --name smoke -p 127.0.0.1:8089:8080 oathsworn-dice
           trap 'docker logs smoke; docker rm -f smoke' EXIT
-          curl --retry 30 --retry-connrefused --retry-delay 1 -fsS http://localhost:8089/ -o /dev/null
+          curl --retry 30 --retry-all-errors --retry-delay 1 --max-time 3 -fsS http://127.0.0.1:8089/ -o /dev/null
           curl -fsS -X POST -H 'Content-Type: application/json' -d '{}' http://localhost:8089/api/spiele | jq -e '.code | test("^[0-9]{4}$")'
       - name: Image in der GitHub Container Registry veröffentlichen
         env:
