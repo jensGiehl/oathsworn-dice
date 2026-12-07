@@ -7,6 +7,7 @@ COPY src src
 RUN --mount=type=cache,target=/root/.m2 /usr/share/maven/bin/mvn --batch-mode --no-transfer-progress verify
 
 FROM eclipse-temurin:27-jre
+LABEL org.opencontainers.image.source="https://github.com/jensGiehl/oathsworn-dice"
 WORKDIR /app
 COPY --from=build /workspace/target/oathsworn-dice.jar app.jar
 USER 10001:10001

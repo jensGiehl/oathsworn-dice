@@ -28,5 +28,5 @@ jobs:
           image="ghcr.io/${GITHUB_REPOSITORY,,}"
           docker tag oathsworn-dice "$image:$GITHUB_SHA"
           docker tag oathsworn-dice "$image:latest"
-          docker push "$image:$GITHUB_SHA"
-          docker push "$image:latest"
+          docker push --platform linux/amd64 "$image:$GITHUB_SHA"
+          docker push --platform linux/amd64 "$image:latest"
