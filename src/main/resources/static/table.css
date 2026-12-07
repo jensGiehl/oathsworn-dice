@@ -87,6 +87,9 @@ legend{font-size:1.05rem}
 .result{font:700 1.35rem var(--serif)}
 .status-line{justify-content:space-between}
 .phase{border:1px solid #bfb79d;border-radius:4px;padding:2px 8px;font-size:.8rem}
+.phase.success{color:#245b35;background:#dcebdd;border-color:#94b99b;font-weight:700}
+.phase.failure{color:#842d25;background:#f5ded9;border-color:#cf9690;font-weight:700}
+.phase.missed{color:#765018;background:#f5e8c9;border-color:#c9ae71;font-weight:700}
 .activity{padding:0;list-style:none;margin:0;max-height:25rem;overflow:auto}
 .activity li{display:grid;grid-template-columns:3.1rem 1fr;gap:10px;border-top:1px solid var(--line);padding:9px 0;font-size:.87rem}
 .activity time{font-variant-numeric:tabular-nums;color:var(--muted)}

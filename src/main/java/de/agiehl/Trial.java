@@ -1,7 +1,9 @@
 package de.agiehl;
 
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 import java.util.UUID;
 import java.util.random.RandomGenerator;
 import java.util.stream.Collectors;
@@ -17,6 +19,8 @@ final class Trial {
     private int upgradeSteps;
     private final List<Die> pool = new ArrayList<>();
     private final List<Die> bonus = new ArrayList<>();
+    private final Set<Integer> resolvedCriticals = new HashSet<>();
+    private final Set<Integer> resolvedBonusCriticals = new HashSet<>();
     private Phase phase = Phase.PREPARING;
 
     Trial(Player player, Integer target, int freeRerolls, int freeUpgrades, int yellow, int red, int black) {
@@ -44,6 +48,17 @@ final class Trial {
         addDice(DieColor.WHITE, count);
     }
 
+    void removeWhite() {
+        preparing();
+        for (int i = pool.size() - 1; i >= 0; i--) {
+            if (pool.get(i).color() == DieColor.WHITE) {
+                pool.remove(i);
+                return;
+            }
+        }
+        GameRule.require(false, "Es gibt keinen weißen Würfel zum Entfernen.");
+    }
+
     void upgrade(int index, Activity.Recorder log) {
         preparing();
         DieColor next = dieAt(index).color().upgrade();
@@ -66,8 +81,18 @@ final class Trial {
     }
 
     void reroll(int index, RandomGenerator random, Activity.Recorder log) {
-        GameRule.require(phase == Phase.FAILED, "Ein Re-Roll ist nur bei mindestens zwei Nullen möglich.");
-        Die previous = dieAt(index);
+        reroll(pool, index, false, random, log);
+    }
+
+    void rerollBonus(int index, RandomGenerator random, Activity.Recorder log) {
+        reroll(bonus, index, true, random, log);
+    }
+
+    private void reroll(List<Die> dice, int index, boolean isBonus, RandomGenerator random, Activity.Recorder log) {
+        GameRule.require(phase != Phase.PREPARING, "Würfle zuerst den Würfelpool.");
+        GameRule.require(index >= 0 && index < dice.size(), "Würfel nicht gefunden.");
+        Die previous = dice.get(index);
+        GameRule.require(!previous.critical(), "KRIT-Würfel können nicht erneut gewürfelt werden.");
         boolean free = freeRerolls > 0;
         if (free) {
             freeRerolls--;
@@ -75,8 +100,8 @@ final class Trial {
             player.adjustRerolls(-1);
         }
         Die replacement = previous.color().roll(random);
-        pool.set(index, replacement);
-        logRoll(log, player.name + " wiederholt Würfel " + (index + 1) + " (" + previous.describe()
+        dice.set(index, replacement);
+        logRoll(log, player.name + " wiederholt " + (isBonus ? "Bonuswürfel " : "Würfel ") + (index + 1) + " (" + previous.describe()
                 + ", " + (free ? "freier Re-Roll" : "1 Re-Roll-Token") + ")", List.of(replacement));
         resolve(random, log);
     }
@@ -87,13 +112,28 @@ final class Trial {
             log.note("Fehlschlag durch mindestens zwei Nullen. Gesamtwert " + total() + ".");
             return;
         }
-        List<Die> wave = pool;
+        List<Die> wave = new ArrayList<>();
+        for (int i = 0; i < pool.size(); i++) {
+            if (pool.get(i).critical() && resolvedCriticals.add(i)) {
+                wave.add(pool.get(i));
+            }
+        }
+        for (int i = 0; i < bonus.size(); i++) {
+            if (bonus.get(i).critical() && resolvedBonusCriticals.add(i)) {
+                wave.add(bonus.get(i));
+            }
+        }
         while (true) {
             wave = wave.stream().filter(Die::critical).map(die -> die.color().roll(random)).toList();
             if (wave.isEmpty()) {
                 break;
             }
-            bonus.addAll(wave);
+            for (Die die : wave) {
+                if (die.critical()) {
+                    resolvedBonusCriticals.add(bonus.size());
+                }
+                bonus.add(die);
+            }
             logRoll(log, "KRIT-Bonus für " + player.name, wave);
         }
         phase = Phase.RESOLVED;

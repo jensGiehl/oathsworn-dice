@@ -79,14 +79,14 @@ function drawPlayers() {
   $('#players').innerHTML = state.players.map(p => `<article class="player-row"><strong>${esc(p.name)}${p.id === state.me ? ' · Du' : ''}</strong>${stat(p,'♥ Lebenspunkte','HEALTH',p.health,6)}${stat(p,'↻ Re-Roll','REROLL_TOKEN',p.rerolls)}${stat(p,'⇈ Aufwertung','UPGRADE_TOKEN',p.upgrades)}</article>`).join('') || '<p class="empty">Noch keine Spieler am Tisch. Teile den Einladungslink mit deiner Gruppe.</p>';
 }
 
-function pool(t, owner) {
+function pool(t, owner, bonus = false) {
   const p = state.players.find(player => player.id === t.playerId);
-  return t.pool.map((d,i) => {
-    const upgrade = owner && t.phase === 'PREPARING' && d.color !== 'BLACK' && (t.upgradeSteps || p.upgrades);
-    const reroll = owner && t.phase === 'FAILED' && (t.freeRerolls || p.rerolls);
+  return (bonus ? t.bonus : t.pool).map((d,i) => {
+    const upgrade = !bonus && owner && t.phase === 'PREPARING' && d.color !== 'BLACK' && (t.upgradeSteps || p.upgrades);
+    const reroll = owner && t.phase !== 'PREPARING' && !d.critical && (t.freeRerolls || p.rerolls);
     if (!upgrade && !reroll) return die(d);
     const label = upgrade ? '⇈ Aufwerten' : '↻ Re-Roll';
-    return `<button class="die-choice" data-action="${upgrade ? 'UPGRADE' : 'REROLL'}" data-index="${i}" aria-label="Würfel ${i+1}, ${colors[d.color]}, ${label}">${die(d)}<span>${label}</span></button>`;
+    return `<button class="die-choice" data-action="${upgrade ? 'UPGRADE' : bonus ? 'REROLL_BONUS' : 'REROLL'}" data-index="${i}" aria-label="${bonus ? 'Bonuswürfel' : 'Würfel'} ${i+1}, ${colors[d.color]}, ${label}">${die(d)}<span>${label}</span></button>`;
   }).join('');
 }
 
@@ -97,14 +97,15 @@ function drawTrial() {
     return;
   }
   const preparing = t.phase === 'PREPARING', owner = t.playerId === state.me;
+  const outcomeClass = {'Erfolg':'success', 'Fehlschlag':'failure', 'Zielstärke verfehlt':'missed'}[t.outcome] || '';
   $('#trial').innerHTML = `<div class="section-head"><h2 class="trial-name">Probe für ${esc(t.name)}</h2></div>
-    <div class="status-line"><span class="phase">${t.outcome}</span><strong>${t.target ? `Zielstärke ${t.target}` : 'Ohne Zielstärke'}</strong></div>
+    <div class="status-line"><span class="phase ${outcomeClass}">${esc(t.outcome)}</span><strong>${t.target ? `Zielstärke ${t.target}` : 'Ohne Zielstärke'}</strong></div>
     <p class="mt-2 mb-0">Freie Re-Rolls <b>${t.freeRerolls}</b> · Aufwertungsschritte <b>${t.upgradeSteps}</b></p>
     ${owner && preparing ? '<small>Werte einzelne Würfel mit ⇈ auf. Sind die freien Schritte verbraucht, löst der nächste Schritt einen Token ein.</small>' : ''}
     <div class="tray"><h3>Würfelpool</h3><div class="dice-row">${pool(t,owner) || '<span>Noch keine Würfel.</span>'}</div>
-    ${t.bonus.length ? `<h3>KRIT-Bonus</h3><div class="dice-row">${t.bonus.map(die).join('')}</div>` : ''}</div>
+    ${t.bonus.length ? `<h3>KRIT-Bonus</h3><div class="dice-row">${pool(t,owner,true)}</div>` : ''}</div>
     ${preparing ? '' : `<p class="result">Gesamtwert ${t.total}</p>`}
-    <div class="bar-actions">${owner && preparing ? `<button class="outline" data-action="WHITE" data-amount="1">+ Weißer Würfel</button><button class="btn primary" data-action="ROLL" ${t.pool.length ? '' : 'disabled'}>Alle würfeln</button>` : ''}
+    <div class="bar-actions">${owner && preparing ? `<button class="outline" data-action="WHITE" data-amount="1">+ Weißer Würfel</button><button class="outline" data-action="REMOVE_WHITE" ${t.pool.some(d => d.color === 'WHITE') ? '' : 'disabled'}>− Weißer Würfel</button><button class="btn primary" data-action="ROLL" ${t.pool.length ? '' : 'disabled'}>Alle würfeln</button>` : ''}
     ${state.admin ? '<button class="outline" data-action="FINISH">Probe beenden</button>' : ''}</div>`;
 }
 

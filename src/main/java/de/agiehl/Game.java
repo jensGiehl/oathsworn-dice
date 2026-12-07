@@ -75,9 +75,14 @@ final class Game {
                 String dice = command.amount == 1 ? "einen weißen Würfel" : command.amount + " weiße Würfel";
                 note(trial.player.name + " fügt " + dice + " hinzu.");
             }
+            case REMOVE_WHITE -> {
+                ownedTrial(session).removeWhite();
+                note(trial.player.name + " entfernt einen weißen Würfel.");
+            }
             case UPGRADE -> ownedTrial(session).upgrade(command.index, this::record);
             case ROLL -> ownedTrial(session).roll(random, this::record);
             case REROLL -> ownedTrial(session).reroll(command.index, random, this::record);
+            case REROLL_BONUS -> ownedTrial(session).rerollBonus(command.index, random, this::record);
         }
         notifyAll();
         return snapshot(session, command.version);
@@ -134,7 +139,7 @@ final class Game {
                 List.copyOf(history.subList(start, history.size())));
     }
 
-    enum Action { HEALTH, REROLL_TOKEN, UPGRADE_TOKEN, START, FINISH, WHITE, UPGRADE, ROLL, REROLL }
+    enum Action { HEALTH, REROLL_TOKEN, UPGRADE_TOKEN, START, FINISH, WHITE, REMOVE_WHITE, UPGRADE, ROLL, REROLL, REROLL_BONUS }
 
     record Command(int version, Action action, UUID playerId, int amount, int index, Integer target,
                    int freeRerolls, int freeUpgrades, int yellow, int red, int black) {}
